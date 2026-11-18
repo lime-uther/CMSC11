@@ -80,6 +80,7 @@ while True:
     bot_choice    = random.randint(0, 2)
 
     match player_choice:
+
         case "rock"     | "a" | "r": player_choice = 1
         case "paper"    | "b" | "p": player_choice = 2
         case "scissors" | "c" | "s": player_choice = 3
