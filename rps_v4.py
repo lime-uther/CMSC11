@@ -122,13 +122,14 @@ while True:
 
     play_animation(player_choice, bot_choice)
 
+    match player_choice - bot_choice % 3:
 
-    if player_choice == bot_choice:
-        tie()
+        case 0:
+            tie()
 
-    elif player_choice - bot_choice in (-2, 1):
-        win()
+        case 1:
+            win()
 
-    else:
-        lose()
+        case 2:
+            lose()
 
