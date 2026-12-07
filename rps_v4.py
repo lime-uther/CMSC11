@@ -2,6 +2,9 @@ import os
 import time
 import random
 
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
 def move_cursor_to(x, y, lb=False, cl=False):
     if cl:
         print(f"\033[{y+1};{x+1}H\033[2K", end="")
@@ -13,7 +16,7 @@ def move_cursor_to(x, y, lb=False, cl=False):
 def input_at(x, y, text):
 
     move_cursor_to(x, y, cl=True)
-    choice = input(text).lower()
+    choice = input(text).strip().lower()
 
     return choice
 
@@ -53,10 +56,19 @@ def play_animation(player_choice, bot_choice):
 
         time.sleep(0.1)
 
+def update_stats():
+    global score
+
+    move_cursor_to(53, 8)
+    print(score)
+
 def win():
+    global score
+
     move_cursor_to(17, 2)
     print("YOU WIN!!")
 
+    score += 100
 
 def tie():
     move_cursor_to(15, 2)
@@ -84,10 +96,12 @@ background_box = """
 └──────────────────────────────────────────┘                 
 """.strip()
 
+score = 0
+
 ##################################################################################
 ##################################################################################
 
-os.system("clear")
+clear_screen()
 print(background_box)
 
 while True:
@@ -122,14 +136,7 @@ while True:
 
     play_animation(player_choice, bot_choice)
 
-    match player_choice - bot_choice % 3:
+    results = [tie, win, lose]
+    results[(player_choice - bot_choice) % 3]()
 
-        case 0:
-            tie()
-
-        case 1:
-            win()
-
-        case 2:
-            lose()
-
+    update_stats()
