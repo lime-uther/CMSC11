@@ -5,6 +5,7 @@ import random
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
+
 def move_cursor_to(x, y, lb=False, cl=False):
     if cl:
         print(f"\033[{y+1};{x+1}H\033[2K", end="")
@@ -54,7 +55,7 @@ def play_animation(player_choice, bot_choice):
 
             break
 
-        time.sleep(0.1)
+        time.sleep(0.01)
 
 def update_stats():
     global score
@@ -134,7 +135,7 @@ while True:
 
     move_cursor_to(1, 15, cl=True)
 
-    play_animation(player_choice, bot_choice)
+    # play_animation(player_choice, bot_choice)
 
     results = [tie, win, lose]
     results[(player_choice - bot_choice) % 3]()
