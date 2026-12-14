@@ -18,7 +18,7 @@ WEIGHTS = [1/3, 1/3, 1/3] # [rock, paper, scissors]
 ADJUSTMENT_INTERVAL = 1
 
 background_box = """
-┌──────────────────────────────────────────┐ ┌────┐  │                           │ 
+┌──────────────────────────────────────────┐ ┌────┐  ┌───────────────────────────┐ 
 │  SCORE                    | STREAK       │ │ HP │  │ INSTRUCTIONS:             │ 
 ├──────────────────────────────────────────┤ │    │  │                           │ 
 │                                          │ │    │  │ [ 1 | a | r ] ROCK        │ 
@@ -41,7 +41,7 @@ background_box = """
 │                                                 │  │ more damage when your     │ 
 ├─────────────────────────────────────────────────┤  │ opponent wins against you │ 
 │                                                 │  │ with that move.           │ 
-└─────────────────────────────────────────────────┘  │                           │ 
+└─────────────────────────────────────────────────┘  └───────────────────────────┘  
 """.strip()
 
 
@@ -65,7 +65,7 @@ def move_cursor_to(x, y, lb=False, cl=False):
 def input_at(x, y, text):
 
     move_cursor_to(0, y, cl=True)
-    print("│                                                 │")
+    print(background_box.split("\n")[y])
 
     move_cursor_to(x, y)
     choice = input(text).strip().lower()
