@@ -9,13 +9,16 @@ SCORE  = 0
 D_SCORE  = 100
 D_HEALTH = 20
 
+WEIGHTS = [1, 1, 2] # [rock, paper, scissors]
+
 def win():
     global HEALTH, STREAK, SCORE
 
     STREAK += 1
+
     SCORE += D_SCORE
 
-    print("You win :)")
+    print("\nYou win :)")
 
 
 def lose():
@@ -24,7 +27,9 @@ def lose():
     STREAK = 0
     HEALTH -= D_HEALTH
 
-    print("You lose :(")
+    # change probability here
+
+    print("\nYou lose :(")
 
 
 def tie():
@@ -32,13 +37,13 @@ def tie():
 
     STREAK = 0
 
-    print("You tie :/")
+    print("\nYou tie :/")
 
 
 def display_stats():
 
-    print()
     print(
+        "\n"
         f"Health: {HEALTH}\n" 
         f"Streak: {STREAK}\n" 
         f"Score:  {SCORE}\n" 
@@ -55,8 +60,8 @@ def combat_scene():
         
         print()
 
-        player_choice = input("Choice: ")
-        bot_choice    = random.randint(0, 2)
+        player_choice = input("Choice: ").strip().lower()
+        bot_choice = random.choices([0, 1, 2], weights=WEIGHTS)[0]
 
         choices = ["rock", "paper", "scissors"]
 
@@ -85,9 +90,12 @@ def combat_scene():
             print("You made an invalid move, restarting...")
             continue
 
+        probability = WEIGHTS[bot_choice] / sum(WEIGHTS)
+
         print(
-            f"\nplayer choice: {choices[player_choice-1]}"
-            f"\nbot choice:    {choices[bot_choice-1]}"
+            f"\nplayer choice:    {choices[player_choice]}"
+            f"\nbot choice:       {choices[bot_choice]}"
+            f"\nwith probability: {(probability * 100):.2f}%"
         )
 
         [tie, win, lose][(player_choice - bot_choice) % 3]()
