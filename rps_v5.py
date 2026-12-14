@@ -9,7 +9,7 @@ SCORE  = 0
 D_SCORE  = 100
 D_HEALTH = 20
 
-WEIGHTS = [1, 1, 2] # [rock, paper, scissors]
+WEIGHTS = [1, 1, 1] # [rock, paper, scissors]
 
 def win():
     global HEALTH, STREAK, SCORE
@@ -95,7 +95,7 @@ def combat_scene():
         print(
             f"\nplayer choice:    {choices[player_choice]}"
             f"\nbot choice:       {choices[bot_choice]}"
-            f"\nwith probability: {(probability * 100):.2f}%"
+            f"\nwith probability: {(probability * 100):g}%"
         )
 
         [tie, win, lose][(player_choice - bot_choice) % 3]()
