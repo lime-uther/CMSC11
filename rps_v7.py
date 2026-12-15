@@ -1,4 +1,5 @@
 import os
+from sre_constants import IN
 import time
 import random
 
@@ -32,7 +33,7 @@ SPLASH_SCREEN = """
 ~~~~~~ A GAME OF PREDICTION & RISK ~~~~~~
 """.strip()
 
-background_box = """
+BACKGROUND_FRAME = """
 ┌─────────────────────────────────────────┐ ┌────┐  ┌───────────────────────────┐ 
 │  ROUND     | SCORE         | STREAK     │ │ HP │  │ INSTRUCTIONS:             │ 
 ├─────────────────────────────────────────┤ │    │  │                           │ 
@@ -59,6 +60,31 @@ background_box = """
 └────────────────────────────────────────────────┘  └───────────────────────────┘  
 """.strip()
 
+### POSITION VARIABLES
+
+ARENA = (1, 3)
+
+L_HAND = ARENA
+R_HAND = (21, ARENA[1])
+
+W_MESSAGE = (17, 4)
+L_MESSAGE = (16, 4)
+T_MESSAGE = (14, 4)
+
+ROUND_POS  = ( 9,  1)
+SCORE_POS  = (21,  1)
+STREAK_POS = (38,  1)
+HEALTH_POS = (44, 13)
+
+INPUT_POS = (2, 22)
+ERROR_POS = (1, 25)
+LAST_LINE = (1, 24)
+
+HP_BAR_POS    = (46,  3)
+PROB_BARS_POS = (15, 17)
+
+PROB_HEADER  = (2, 4)
+PROB_OPTIONS = (2, 6)
 
 
 #############################################
@@ -69,7 +95,10 @@ def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
-def move_cursor_to(x, y, cl=False):
+def move_cursor_to(pos, cl=False):
+    x = pos[0]
+    y = pos[1]
+
     if cl:
         print(f"\033[{y+1};{x+1}H\033[2K", end="")
 
@@ -77,22 +106,27 @@ def move_cursor_to(x, y, cl=False):
         print(f"\033[{y+1};{x+1}H", end="")
 
 
-def input_at(x, y, text):
+def input_at(pos, text):
+    x = pos[0]
+    y = pos[1]
 
-    move_cursor_to(0, y, cl=True)
-    print(background_box.split("\n")[y])
+    move_cursor_to((0, y), cl=True)
+    print(BACKGROUND_FRAME.split("\n")[y])
 
-    move_cursor_to(x, y)
+    move_cursor_to((x, y))
     choice = input(text).strip().lower()
 
     return choice
 
 
-def print_frame_at(x, y, frame):
+def print_frame_at(pos, frame):
+    x = pos[0]
+    y = pos[1]
+
     lines = frame.split("\n")
 
     for i in range(len(lines)):
-        move_cursor_to(x, y+i)
+        move_cursor_to((x, y+i))
         print(lines[i])
 
 def load_frames():
@@ -119,11 +153,11 @@ def play_animation(player_choice, bot_choice, skip=False):
     rps_Lframes = FRAMES["rps_Lframes"]
     rps_Rframes = FRAMES["rps_Rframes"]
 
-    print_frame_at(1,3, "\n".join([" " * 41] * 11))
+    print_frame_at(ARENA, "\n".join([" " * 41] * 11))
 
     if (skip):
-        print_frame_at(1, 3, rps_Lframes[player_choice])
-        print_frame_at(21, 3,   rps_Rframes[bot_choice])
+        print_frame_at(L_HAND, rps_Lframes[player_choice])
+        print_frame_at(R_HAND, rps_Rframes[bot_choice])
 
         results = [tie, win, lose]
         results[(player_choice - bot_choice) % 3](0, stat_change=False)
@@ -134,8 +168,8 @@ def play_animation(player_choice, bot_choice, skip=False):
     i = 0
     while True:
 
-        print_frame_at(1,  3, windup_Lframes[i % len(windup_Lframes)])
-        print_frame_at(21, 3, windup_Rframes[i % len(windup_Rframes)])
+        print_frame_at(L_HAND, windup_Lframes[i % len(windup_Lframes)])
+        print_frame_at(R_HAND, windup_Rframes[i % len(windup_Rframes)])
 
         cycles = 3
 
@@ -143,8 +177,8 @@ def play_animation(player_choice, bot_choice, skip=False):
             i += 1
 
         else:
-            print_frame_at(1, 3, rps_Lframes[player_choice])
-            print_frame_at(21, 3,   rps_Rframes[bot_choice])
+            print_frame_at(L_HAND, rps_Lframes[player_choice])
+            print_frame_at(R_HAND, rps_Rframes[bot_choice])
 
             break
 
@@ -172,7 +206,7 @@ def win(prob, stat_change=True):
         # If computer has a 1/3 chance of picking its choice and loses, 1x multiplier
         # If computer has a 93% chance of picking its choice and loses, 0.2x multiplier
 
-    move_cursor_to(17, 4)
+    move_cursor_to(W_MESSAGE)
     print("YOU WIN!!")
 
 
@@ -188,7 +222,7 @@ def lose(prob, stat_change=True):
         # If computer has a 1/3 chance of picking its choice and wins, user takes 1x DMG
         # If computer has a 93% chance of picking its choice and wins, user takes 1.5x DMG
 
-    move_cursor_to(16, 4)
+    move_cursor_to(L_MESSAGE)
     print("YOU LOSE :(")
 
 
@@ -198,7 +232,7 @@ def tie(prob, stat_change=True):
     if stat_change:
         STREAK = 0
 
-    move_cursor_to(14, 4)
+    move_cursor_to(T_MESSAGE)
     print("Oh! you tied...")
 
 
@@ -210,23 +244,23 @@ def tie(prob, stat_change=True):
 def display_stats():
     hp = max(0, min(100, HEALTH))
 
-    move_cursor_to(9, 1)
+    move_cursor_to(ROUND_POS)
     print(f"{ROUND:>3}")
 
-    move_cursor_to(21, 1)
+    move_cursor_to(SCORE_POS)
     print(f"{SCORE:>7}")
 
-    move_cursor_to(38, 1)
+    move_cursor_to(STREAK_POS)
     print(f"{STREAK:>3}")
 
-    move_cursor_to(44, 13)
+    move_cursor_to(HEALTH_POS)
     print(f"{HEALTH:>4}%")
 
 
     filled_rows = round(hp / 9)
 
     for i in range(9):
-        move_cursor_to(46, 3 + i)
+        move_cursor_to((HP_BAR_POS[0], HP_BAR_POS[1]+i))
         print("██" if i >= 9 - filled_rows else "░░")
 
 
@@ -237,7 +271,7 @@ def display_probability():
         filled = round(WEIGHTS[i] * bar_width)
         bar    = "█" * filled + "░" * (bar_width - filled)
 
-        move_cursor_to(15, 17 + i)
+        move_cursor_to((PROB_BARS_POS[0], PROB_BARS_POS[1]+i))
         print(f"{bar} {WEIGHTS[i] * 100:5.1f}%")
 
 
@@ -247,10 +281,10 @@ def display_probability():
 ##########################################################
 
 def refresh():
-    move_cursor_to(0, 0)
+    move_cursor_to((0, 0))
     clear_screen()
 
-    print(background_box)
+    print(BACKGROUND_FRAME)
 
     display_stats()
     display_probability()
@@ -261,10 +295,10 @@ def combat_scene():
 
     while True:
 
-        player_choice = input_at(2, 22, "Choice: ")
+        player_choice = input_at(INPUT_POS, "Choice: ")
         bot_choice = random.choices([0, 1, 2], weights=WEIGHTS)[0]
 
-        probability   = WEIGHTS[bot_choice]
+        probability = WEIGHTS[bot_choice]
 
         match player_choice:
 
@@ -274,10 +308,10 @@ def combat_scene():
 
             case "exit" | "quit" | "out": 
 
-                move_cursor_to(2, 22)
+                move_cursor_to(INPUT_POS)
                 print("Exiting Game...")
 
-                move_cursor_to(1, 24)
+                move_cursor_to(LAST_LINE)
                 print()
 
                 exit()
@@ -292,7 +326,7 @@ def combat_scene():
                 raise ValueError
             
         except ValueError:
-            move_cursor_to(1, 25)
+            move_cursor_to(ERROR_POS)
 
             print("Invalid Choice!")
             continue
@@ -302,7 +336,7 @@ def combat_scene():
     ROUND += 1
     display_stats()
 
-    move_cursor_to(1, 25, cl=True)
+    move_cursor_to(ERROR_POS, cl=True)
     play_animation(player_choice, bot_choice)
 
     results = [tie, win, lose]
@@ -350,15 +384,15 @@ def adjustment_scene(player_choice, bot_choice):
     while True:
 
         try:
-            move_cursor_to(2, 4)
+            move_cursor_to(PROB_HEADER)
 
             print("Choose one of the following:")
 
             for i, choice in enumerate(choices):
-                move_cursor_to(2, 6+i)
+                move_cursor_to((PROB_OPTIONS[0], PROB_OPTIONS[1]+i))
                 print(f"[ {i+1} | {["a","b","c"][i]} ] {choice[1]}")
 
-            pick = input_at(2, 22, "Choice: ")
+            pick = input_at(INPUT_POS, "Choice: ")
 
             match pick:
 
@@ -368,10 +402,10 @@ def adjustment_scene(player_choice, bot_choice):
 
                 case "exit" | "quit" | "out": 
 
-                    move_cursor_to(2, 22)
+                    move_cursor_to(INPUT_POS)
                     print("Exiting Game...")
 
-                    move_cursor_to(1, 24)
+                    move_cursor_to(LAST_LINE)
                     print()
 
                     exit()
@@ -387,13 +421,13 @@ def adjustment_scene(player_choice, bot_choice):
             break
             
         except ValueError:
-            move_cursor_to(1, 25)
+            move_cursor_to(ERROR_POS)
 
             print("Invalid choice!")
 
     refresh()
 
-    move_cursor_to(2, 25, cl=True)
+    move_cursor_to(ERROR_POS, cl=True)
 
     choices[pick-1][2]()
 
@@ -409,7 +443,7 @@ def adjustment_scene(player_choice, bot_choice):
 refresh()
 load_frames()
 
-print_frame_at(1, 3, SPLASH_SCREEN)
+print_frame_at(ARENA, SPLASH_SCREEN)
 
 while HEALTH > 0:
 
@@ -417,13 +451,14 @@ while HEALTH > 0:
     display_stats()
 
     if ROUND % 5 == 0:
-        move_cursor_to(2, 22)
+        move_cursor_to(INPUT_POS)
 
         input("Probability Scene. Press [Enter] to continue...")
         adjustment_scene(player_choice, bot_choice)
 
-move_cursor_to(2, 22)
+
+move_cursor_to(INPUT_POS)
 print("Oh you died...")
 
-move_cursor_to(1, 24)
+move_cursor_to(LAST_LINE)
 print()
