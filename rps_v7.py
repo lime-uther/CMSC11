@@ -9,6 +9,7 @@ import random
 HEALTH = 100
 STREAK = 0
 SCORE  = 0
+ROUND  = 0
 
 D_SCORE  = 100
 D_HEALTH = 10
@@ -17,33 +18,45 @@ FRAMES = dict()
 
 WEIGHTS = [1/3, 1/3, 1/3] # [rock, paper, scissors]
 
-ADJUSTMENT_INTERVAL = 1
+SPLASH_SCREEN = """
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+             █▀█ █▀█ █▀▀ █▄▀             
+             █▀▄ █▄█ █▄▄ █ █             
+                                         
+           █▀█ ▄▀█ █▀█ █▀▀ █▀█           
+           █▀▀ █▀█ █▀▀ ██▄ █▀▄           
+                                         
+        █▀ █▀▀ █ █▀ █▀ █▀█ █▀█ █▀        
+        ▄█ █▄▄ █ ▄█ ▄█ █▄█ █▀▄ ▄█        
+                        
+~~~~~~ A GAME OF PREDICTION & RISK ~~~~~~
+""".strip()
 
 background_box = """
-┌──────────────────────────────────────────┐ ┌────┐  ┌───────────────────────────┐ 
-│  SCORE                    | STREAK       │ │ HP │  │ INSTRUCTIONS:             │ 
-├──────────────────────────────────────────┤ │    │  │                           │ 
-│                                          │ │    │  │ [ 1 | a | r ] ROCK        │ 
-│                                          │ │    │  │ [ 2 | b | p ] PAPER       │ 
-│                                          │ │    │  │ [ 3 | c | s ] SCISSORS    │ 
-│                                          │ │    │  │                           │ 
-│                                          │ │    │  │ EXIT GAME                 │ 
-│                                          │ │    │  │ [exit | quit | out ]      │ 
-│                                          │ │    │  │                           │ 
-│                                          │ │    │  │                           │ 
-│                                          │ │    │  │ Every [5] Rounds, you     │ 
-│                                          │ └────┘  │ have the option to alter  │ 
-│                                          │         │ the probability of your   │ 
-├──────────────────────────────────────────┴──────┐  │ opponent's next move, or  │ 
-│ PREDICTIONS:                                    │  │ the chance to recover hp. │ 
-│                                                 │  │                           │ 
-│ [R] ROCK                                        │  │                           │ 
-│ [P] PAPER                                       │  │ But be careful, a lower   │ 
-│ [S] SCISSORS                                    │  │ probability means you get │ 
-│                                                 │  │ more damage when your     │ 
-├─────────────────────────────────────────────────┤  │ opponent wins against you │ 
-│                                                 │  │ with that move.           │ 
-└─────────────────────────────────────────────────┘  └───────────────────────────┘  
+┌─────────────────────────────────────────┐ ┌────┐  ┌───────────────────────────┐ 
+│  ROUND     | SCORE         | STREAK     │ │ HP │  │ INSTRUCTIONS:             │ 
+├─────────────────────────────────────────┤ │    │  │                           │ 
+│                                         │ │    │  │ [ 1 | a | r ] ROCK        │ 
+│                                         │ │    │  │ [ 2 | b | p ] PAPER       │ 
+│                                         │ │    │  │ [ 3 | c | s ] SCISSORS    │ 
+│                                         │ │    │  │                           │ 
+│                                         │ │    │  │ EXIT GAME                 │ 
+│                                         │ │    │  │ [exit | quit | out ]      │ 
+│                                         │ │    │  │                           │ 
+│                                         │ │    │  │                           │ 
+│                                         │ │    │  │ Every [5] Rounds, you     │ 
+│                                         │ └────┘  │ have the option to alter  │ 
+│                                         │         │ the probability of your   │ 
+├─────────────────────────────────────────┴──────┐  │ opponent's next move, or  │ 
+│ PREDICTIONS:                                   │  │ the chance to recover hp. │ 
+│                                                │  │                           │ 
+│ [R] ROCK                                       │  │                           │ 
+│ [P] PAPER                                      │  │ But be careful, a lower   │ 
+│ [S] SCISSORS                                   │  │ probability means you get │ 
+│                                                │  │ more damage when your     │ 
+├────────────────────────────────────────────────┤  │ opponent wins against you │ 
+│                                                │  │ with that move.           │ 
+└────────────────────────────────────────────────┘  └───────────────────────────┘  
 """.strip()
 
 
@@ -106,9 +119,11 @@ def play_animation(player_choice, bot_choice, skip=False):
     rps_Lframes = FRAMES["rps_Lframes"]
     rps_Rframes = FRAMES["rps_Rframes"]
 
+    print_frame_at(1,3, "\n".join([" " * 41] * 11))
+
     if (skip):
         print_frame_at(1, 3, rps_Lframes[player_choice])
-        print_frame_at(22, 3,   rps_Rframes[bot_choice])
+        print_frame_at(21, 3,   rps_Rframes[bot_choice])
 
         results = [tie, win, lose]
         results[(player_choice - bot_choice) % 3](0, stat_change=False)
@@ -120,7 +135,7 @@ def play_animation(player_choice, bot_choice, skip=False):
     while True:
 
         print_frame_at(1,  3, windup_Lframes[i % len(windup_Lframes)])
-        print_frame_at(22, 3, windup_Rframes[i % len(windup_Rframes)])
+        print_frame_at(21, 3, windup_Rframes[i % len(windup_Rframes)])
 
         cycles = 3
 
@@ -129,7 +144,7 @@ def play_animation(player_choice, bot_choice, skip=False):
 
         else:
             print_frame_at(1, 3, rps_Lframes[player_choice])
-            print_frame_at(22, 3,   rps_Rframes[bot_choice])
+            print_frame_at(21, 3,   rps_Rframes[bot_choice])
 
             break
 
@@ -183,7 +198,7 @@ def tie(prob, stat_change=True):
     if stat_change:
         STREAK = 0
 
-    move_cursor_to(15, 4)
+    move_cursor_to(14, 4)
     print("Oh! you tied...")
 
 
@@ -193,24 +208,25 @@ def tie(prob, stat_change=True):
 #############################################################
 
 def display_stats():
-    global SCORE,  STREAK, HEALTH
-
     hp = max(0, min(100, HEALTH))
 
     move_cursor_to(9, 1)
-    print(f"{SCORE:>18}")
+    print(f"{ROUND:>3}")
 
-    move_cursor_to(37, 1)
-    print(f"{STREAK:>4}")
+    move_cursor_to(21, 1)
+    print(f"{SCORE:>7}")
 
-    move_cursor_to(46, 13)
-    print(f"{HEALTH:>3}%")
+    move_cursor_to(38, 1)
+    print(f"{STREAK:>3}")
+
+    move_cursor_to(44, 13)
+    print(f"{HEALTH:>4}%")
 
 
     filled_rows = round(hp / 9)
 
     for i in range(9):
-        move_cursor_to(47, 3 + i)
+        move_cursor_to(46, 3 + i)
         print("██" if i >= 9 - filled_rows else "░░")
 
 
@@ -231,6 +247,7 @@ def display_probability():
 ##########################################################
 
 def refresh():
+    move_cursor_to(0, 0)
     clear_screen()
 
     print(background_box)
@@ -240,6 +257,7 @@ def refresh():
 
 
 def combat_scene():
+    global ROUND
 
     while True:
 
@@ -279,14 +297,16 @@ def combat_scene():
             print("Invalid Choice!")
             continue
 
-        move_cursor_to(1, 25, cl=True)
-
-        play_animation(player_choice, bot_choice)
-
-        results = [tie, win, lose]
-        results[(player_choice - bot_choice) % 3](probability)
-
         break
+
+    ROUND += 1
+    display_stats()
+
+    move_cursor_to(1, 25, cl=True)
+    play_animation(player_choice, bot_choice)
+
+    results = [tie, win, lose]
+    results[(player_choice - bot_choice) % 3](probability)
 
     return player_choice, bot_choice
 
@@ -336,16 +356,15 @@ def adjustment_scene(player_choice, bot_choice):
 
             for i, choice in enumerate(choices):
                 move_cursor_to(2, 6+i)
-                print(f"[{i+1}] {choice[1]}")
+                print(f"[ {i+1} | {["a","b","c"][i]} ] {choice[1]}")
 
-            pick = int(input_at(2, 22, "Choice: "))
+            pick = input_at(2, 22, "Choice: ")
 
+            match pick:
 
-            match player_choice:
-
-                case  "a": player_choice = 1
-                case  "b": player_choice = 2
-                case  "c": player_choice = 3
+                case  "a": pick = 1
+                case  "b": pick = 2
+                case  "c": pick = 3
 
                 case "exit" | "quit" | "out": 
 
@@ -360,6 +379,7 @@ def adjustment_scene(player_choice, bot_choice):
                 case _:
                     pass
 
+            pick = int(pick)
 
             if not 1 <= pick <= len(choices):
                 raise ValueError
@@ -371,6 +391,7 @@ def adjustment_scene(player_choice, bot_choice):
 
             print("Invalid choice!")
 
+    refresh()
 
     move_cursor_to(2, 25, cl=True)
 
@@ -388,19 +409,18 @@ def adjustment_scene(player_choice, bot_choice):
 refresh()
 load_frames()
 
+print_frame_at(1, 3, SPLASH_SCREEN)
+
 while HEALTH > 0:
 
     player_choice, bot_choice = combat_scene()
     display_stats()
 
-    if ADJUSTMENT_INTERVAL % 5 == 0:
+    if ROUND % 5 == 0:
         move_cursor_to(2, 22)
 
         input("Probability Scene. Press [Enter] to continue...")
         adjustment_scene(player_choice, bot_choice)
-
-    ADJUSTMENT_INTERVAL += 1
-
 
 move_cursor_to(2, 22)
 print("Oh you died...")
