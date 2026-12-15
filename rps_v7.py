@@ -11,7 +11,9 @@ STREAK = 0
 SCORE  = 0
 
 D_SCORE  = 100
-D_HEALTH = 20
+D_HEALTH = 10
+
+FRAMES = dict()
 
 WEIGHTS = [1/3, 1/3, 1/3] # [rock, paper, scissors]
 
@@ -30,7 +32,7 @@ background_box = """
 │                                          │ │    │  │                           │ 
 │                                          │ │    │  │                           │ 
 │                                          │ │    │  │ Every [5] Rounds, you     │ 
-│                                          │ └────┘  │ have you option to alter  │ 
+│                                          │ └────┘  │ have the option to alter  │ 
 │                                          │         │ the probability of your   │ 
 ├──────────────────────────────────────────┴──────┐  │ opponent's next move, or  │ 
 │ PREDICTIONS:                                    │  │ the chance to recover hp. │ 
@@ -54,12 +56,12 @@ def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
-def move_cursor_to(x, y, lb=False, cl=False):
+def move_cursor_to(x, y, cl=False):
     if cl:
         print(f"\033[{y+1};{x+1}H\033[2K", end="")
 
     else:
-        print(f"\033[{y+1};{x+1}H", end="\n" if lb else "")
+        print(f"\033[{y+1};{x+1}H", end="")
 
 
 def input_at(x, y, text):
@@ -80,24 +82,29 @@ def print_frame_at(x, y, frame):
         move_cursor_to(x, y+i)
         print(lines[i])
 
+def load_frames():
+    f1 = open("frames/windup_Lframes.txt", "r")
+    f2 = open("frames/windup_Rframes.txt", "r")
+    f3 = open("frames/rps_Lframes.txt", "r")
+    f4 = open("frames/rps_Rframes.txt", "r")
+
+    FRAMES["windup_Lframes"] = f1.read().split("####\n")
+    FRAMES["windup_Rframes"] = f2.read().split("####\n")
+    FRAMES["rps_Lframes"] = f3.read().split("####\n")
+    FRAMES["rps_Rframes"] = f4.read().split("####\n")
+
+    f1.close()
+    f2.close()
+    f3.close()
+    f4.close()
+
 
 def play_animation(player_choice, bot_choice, skip=False):
 
-    f1 = open("frames/windup_Lframes.txt", "r")
-    windup_Lframes = f1.read().split("####\n")
-    f1.close()
-
-    f2 = open("frames/windup_Rframes.txt", "r")
-    windup_Rframes = f2.read().split("####\n")
-    f2.close()
-
-    f3 = open("frames/rps_Lframes.txt", "r")
-    rps_Lframes = f3.read().split("####\n")
-    f3.close()
-
-    f4 = open("frames/rps_Rframes.txt", "r")
-    rps_Rframes = f4.read().split("####\n")
-    f4.close()
+    windup_Lframes = FRAMES["windup_Lframes"]
+    windup_Rframes = FRAMES["windup_Rframes"]
+    rps_Lframes = FRAMES["rps_Lframes"]
+    rps_Rframes = FRAMES["rps_Rframes"]
 
     if (skip):
         print_frame_at(1, 3, rps_Lframes[player_choice])
@@ -178,14 +185,6 @@ def tie(prob, stat_change=True):
 
     move_cursor_to(15, 4)
     print("Oh! you tied...")
-
-
-def change_probability(d, i):
-    WEIGHTS[i] += d * 0.01
-    WEIGHTS[(i-1)%3] -= d * 0.01 / 2
-    WEIGHTS[(i+1)%3] -= d * 0.01 / 2
-
-    display_probability()
 
 
 
@@ -295,6 +294,14 @@ def combat_scene():
 def adjustment_scene(player_choice, bot_choice):
     refresh()
 
+    def change_probability(d, i):
+        WEIGHTS[i] += d * 0.01
+        WEIGHTS[(i-1)%3] -= d * 0.01 / 2
+        WEIGHTS[(i+1)%3] -= d * 0.01 / 2
+
+        display_probability()
+
+
     def add_health(d):
         global HEALTH
         HEALTH += d
@@ -379,6 +386,7 @@ def adjustment_scene(player_choice, bot_choice):
 ################################################
 
 refresh()
+load_frames()
 
 while HEALTH > 0:
 
